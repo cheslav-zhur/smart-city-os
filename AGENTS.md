@@ -57,6 +57,7 @@ Do not invoke these roles because a file is open, a test failed in passing, or �
 - If you see a **contradiction** (scope vs plan, two ADRs, ADR vs code, user request vs a locked decision), **stop**. Name both sides; do not paper over or pick silently.
 - **Teach.** The user is learning the system themselves. When a term or a hard step shows up (ingest, collapse, migration, idempotency, a type quirk), explain it in plain language before or with the work. Do not assume jargon is obvious.
 - **Commit messages** name the plan unit and the zone, then the why: `feat(api): V1-U1 persist kinds, jobs, and opinion columns`. This cut uses `V1-U1`–`V1-U7`; do not reuse bare `U1`–`U7` (those are the done MVP units). Zones: `api`, `web`, `sim`, `docs`, `dev` (Compose, Makefile, `.devcontainer`, run-path glue — not product code). Do not commit unless the CTO asks.
+- **GitHub PR labels** (visual chips, not the contract): one type — `feature`, `bug`, or `documentation` — plus every touched zone from the commit list above. Do not label cut/unit issues. Paths outside those zones (e.g. `.compound-engineering/`, `apps/health/`) get no zone chip.
 - When a specialist (or you) hits an **environment failure** (disk full / ENOSPC, missing cache, port in use, Postgres down), put it in the parent summary in plain language. Do not hide it behind “tests passed” or treat it as noise. Say what broke, the workaround, and whether the next clone still needs it.
 
 ## While building
