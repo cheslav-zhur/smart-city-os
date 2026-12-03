@@ -2,6 +2,8 @@
 FROM mcr.microsoft.com/devcontainers/python:3.12-bookworm
 
 ARG NODE_MAJOR=24
+ARG GO_VERSION=1.23.6
+ARG TARGETARCH
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
@@ -16,7 +18,12 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         > /etc/apt/sources.list.d/nodesource.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends nodejs \
+    && arch="${TARGETARCH:-$(dpkg --print-architecture)}" \
+    && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${arch}.tar.gz" \
+        | tar -C /usr/local -xz \
     && mkdir -p /cache/pip /cache/pnpm /cache/uv \
     && chown -R vscode:vscode /cache \
     && corepack enable \
     && corepack prepare pnpm@10 --activate
+
+ENV PATH="/usr/local/go/bin:${PATH}"

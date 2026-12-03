@@ -237,7 +237,7 @@ Parent cut: [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15). Open
 | Unit | Issue | Status |
 |------|-------|--------|
 | U1 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | done |
-| U2 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | pending |
+| U2 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | done |
 | U3 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | pending |
 
 ### U1. Authorize the Go ingest edge (ADR + pointers)
@@ -261,7 +261,7 @@ Parent cut: [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15). Open
 
 ### U2. Go pipe service and tests
 
-- **Status:** pending
+- **Status:** done
 - **Goal:** `apps/ingest` forwards `POST /events` to `API_UPSTREAM` with stdlib only.
 - **Requirements:** R1, R3, R4. F1, F2. AE2 (at forwarder level). KTD1, KTD2, KTD3, KTD4, KTD7.
 - **Dependencies:** U1 for authorization narrative; **CTO ok** for Go toolchain before install/build in the environment.
@@ -280,8 +280,8 @@ Parent cut: [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15). Open
   - POST body and Content-Type reach fake upstream at `/events`; response status/body returned to client.
   - Upstream 200 vs 201 vs 4xx/5xx pass through.
   - GET `/health` → 200.
-  - GET `/events` or unknown path → 404 (no forward).
-  - Missing `API_UPSTREAM` fails fast at process start (or clear 502 — pick one in implementation and test it).
+  - GET `/events` → 405 (ServeMux; no forward); unknown path → 404.
+  - Missing `API_UPSTREAM` fails fast at process start.
 - **Verification:** `cd apps/ingest && go test ./...`
 - **Execution note:** Do not `apt`/image-install Go until CTO ok.
 
