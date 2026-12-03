@@ -8,7 +8,7 @@ export CITY_API_URL ?= http://127.0.0.1:8080
 export API_UPSTREAM ?= http://127.0.0.1:8000
 export INGEST_LISTEN ?= 127.0.0.1:8080
 
-.PHONY: migrate api web sim worker ingest demo stop test-api test-ingest openapi health-report
+.PHONY: migrate api web sim worker ingest demo stop status test-api test-ingest openapi health-report
 
 migrate:
 	cd apps/api && .venv/bin/alembic upgrade head
@@ -36,6 +36,11 @@ demo:
 
 stop:
 	bash scripts/stop-demo.sh
+
+# Live local runtime dashboard (pid + HTTP/TCP). Not engineering health.
+# Open http://127.0.0.1:9876  (DEV_STATUS_PORT to override)
+status:
+	PYTHONUNBUFFERED=1 python3 scripts/dev_status.py
 
 test-api:
 	cd apps/api && .venv/bin/pytest

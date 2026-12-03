@@ -32,6 +32,7 @@ make migrate
 | Worker (opinions) | `make worker` |
 | Whole desk + live stream | `make demo` |
 | Stop `make demo` processes | `make stop` |
+| Live local services dashboard | `make status` → http://127.0.0.1:9876 |
 | API tests | `make test-api` (hits API `:8000` directly) |
 | Ingest edge tests | `make test-ingest` |
 | Regen console API client | `make openapi` |
@@ -40,6 +41,8 @@ make migrate
 Open the console at the forwarded port **5173**. Daily: `make api`, `make web`, `make worker`, and `make ingest` in terminals, then `make sim` / `python apps/sim/run.py --live` (default `CITY_API_URL=http://127.0.0.1:8080`). Or one terminal: **`make demo`** (migrate → api/web/worker/ingest → wait → live sim through Go). `make stop` kills api, web, worker, ingest, and the live sim. Do not also start the Compose `api`/`web`/`worker`/`ingest` services on the same ports. The worker can run with no `LLM_API_KEY` (empty opinions, approve/reject still work). External local ingest is the Go edge ([ADR 0009](adr/0009-go-ingest-edge.md)); a message broker and GCP ingest through Go are later cuts.
 
 `make health-report` writes a **snapshot** under `.local/health/` (gitignored). Spec: [`engineering-health.md`](engineering-health.md). Open `index.html` in a browser. Not live desk state, not an operator screen.
+
+`make status` starts a **live** loopback page at http://127.0.0.1:9876 (`DEV_STATUS_PORT` to override). It polls `.local/demo/*.pid` plus HTTP/TCP probes for api / ingest / web / worker / sim / postgres. Not engineering health; not the duty console. Worker and sim only show as up when started via `make demo` (no listen port of their own).
 
 API and sim tests run on GitHub Actions (`.github/workflows/ci.yml`) for `main` and pull requests. No live LLM in CI. Web vitest is not in CI yet; the health page marks that check as **missing**.
 
