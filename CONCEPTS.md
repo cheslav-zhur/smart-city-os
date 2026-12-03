@@ -40,6 +40,11 @@ The recent speed tape for the segment on the case card.
 
 Each sample may carry its own kind; that is event-row kind, not the Case [Trigger kind](#trigger-kind). The tape stays a speed table (event, segment, speed, recorded) — it does not gain a kind column from showing Trigger kind on the list and card.
 
+### Ingest edge
+The external HTTP door for traffic facts before the duty API.
+
+Producers on the documented local path post here rather than treating the duty API as the public ingest URL. The edge forwards into existing ingest; it does not own idempotency, kind rules, or Occupancy. Not the console `token_proxy` path.
+
 ## Relationships
 
 - A Case has at most one Trigger kind. Occupancy writes it when the rule opens the row. The column is nullable; a legacy or test insert may be Open with no Trigger kind.

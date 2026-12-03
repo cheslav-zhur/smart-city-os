@@ -1,21 +1,29 @@
 #!/usr/bin/env bash
-# Start api + web + worker, wait until the API answers, then start the live sim.
+# Start api + web + worker + ingest edge, wait until healthy, then live sim via Go.
 # Processes stay up (logs + pids under .local/demo/). Stop with: make stop
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
+export PATH="${PATH:+$PATH:}/usr/local/go/bin"
 export DATABASE_URL="${DATABASE_URL:-postgresql://city:city@postgres:5432/city}"
 export AUDIT_ACTOR="${AUDIT_ACTOR:-demo-operator}"
 
 dir="$root/.local/demo"
 venv="$root/apps/api/.venv"
+ingest_bin="$dir/ingest"
 mkdir -p "$dir"
 
 if [[ ! -x "$venv/bin/uvicorn" || ! -x "$venv/bin/alembic" ]]; then
   echo "apps/api/.venv is missing or incomplete." >&2
   echo "From apps/api: python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'" >&2
+  exit 1
+fi
+
+if ! command -v go >/dev/null 2>&1; then
+  echo "go is required for the local ingest edge (ADR 0009)." >&2
+  echo "Install Go 1.23+ or rebuild the Dev Container (Go is pinned in .devcontainer/Dockerfile)." >&2
   exit 1
 fi
 
@@ -74,6 +82,10 @@ if port_busy 8000 && ! alive "$dir/api.pid"; then
   echo "port 8000 is already in use, and not from make demo. Stop that process, or use make stop." >&2
   exit 1
 fi
+if port_busy 8080 && ! alive "$dir/ingest.pid"; then
+  echo "port 8080 is already in use, and not from make demo. Stop that process, or use make stop." >&2
+  exit 1
+fi
 if port_busy 5173 && ! alive "$dir/web.pid"; then
   echo "port 5173 is already in use, and not from make demo. Stop that process, or use make stop." >&2
   exit 1
@@ -81,6 +93,9 @@ fi
 
 echo "migrate"
 (cd "$root/apps/api" && "$venv/bin/alembic" upgrade head)
+
+echo "build ingest edge"
+(cd "$root/apps/ingest" && go build -o "$ingest_bin" ./cmd/ingest)
 
 start_bg "$root/apps/api" api \
   "$venv/bin/uvicorn" app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -98,6 +113,16 @@ if ! wait_http "http://127.0.0.1:8000/health" 60; then
   exit 1
 fi
 
+start_bg "$root" ingest \
+  env API_UPSTREAM=http://127.0.0.1:8000 INGEST_LISTEN=127.0.0.1:8080 "$ingest_bin"
+
+echo "waiting for ingest http://127.0.0.1:8080/health"
+if ! wait_http "http://127.0.0.1:8080/health" 30; then
+  echo "ingest edge did not become healthy. Last log:" >&2
+  tail -n 40 "$dir/ingest.log" >&2 || true
+  exit 1
+fi
+
 echo "waiting for console http://127.0.0.1:5173"
 if ! wait_http "http://127.0.0.1:5173" 90; then
   echo "console did not start. Last log:" >&2
@@ -105,11 +130,12 @@ if ! wait_http "http://127.0.0.1:5173" 90; then
   exit 1
 fi
 
-echo "sim live (until make stop)"
+echo "sim live via ingest edge (until make stop)"
 start_bg "$root" sim \
-  python "$root/apps/sim/run.py" --live
+  env CITY_API_URL=http://127.0.0.1:8080 python "$root/apps/sim/run.py" --live
 
 echo
 echo "Desk is up. Console: http://localhost:5173"
+echo "External ingest: http://127.0.0.1:8080 (Go pipe → API :8000)."
 echo "Live sim posts unique incidents until make stop."
 echo "Logs: $dir/*.log   Stop: make stop"

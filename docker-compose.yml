@@ -35,8 +35,8 @@ services:
       npm_config_store_dir: /cache/pnpm
       UV_CACHE_DIR: /cache/uv
 
-  # Demo path only (`docker compose --profile demo up postgres api worker web`).
-  # Daily work stays in `dev` via Makefile — do not run both listeners on 8000/5173.
+  # Demo path only (`docker compose --profile demo up postgres api worker web ingest`).
+  # Daily work stays in `dev` via Makefile — do not run both listeners on 8000/5173/8080.
   api:
     profiles: ["demo"]
     build:
@@ -100,6 +100,20 @@ services:
     environment:
       API_PROXY_TARGET: http://api:8000
       npm_config_store_dir: /cache/pnpm
+    depends_on:
+      - api
+
+  # Local Ingest edge (ADR 0009). Host sim: CITY_API_URL=http://127.0.0.1:8080
+  ingest:
+    profiles: ["demo"]
+    build:
+      context: apps/ingest
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      API_UPSTREAM: http://api:8000
+      INGEST_LISTEN: ":8080"
     depends_on:
       - api
 

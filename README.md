@@ -20,7 +20,7 @@ Traffic samples arrive on one segment (crash-drop, speeding, jam). A code rule m
 
 ## Demo
 
-Setup, then **`make demo`** (migrate → api + worker + web → live sim until **`make stop`**). Details: [`docs/dev.md`](docs/dev.md).
+Setup, then **`make demo`** (migrate → api + worker + web + Go ingest edge → live sim until **`make stop`**). Local external events go through `apps/ingest` ([ADR 0009](docs/adr/0009-go-ingest-edge.md)); broker and GCP ingest are later cuts. Details: [`docs/dev.md`](docs/dev.md).
 
 Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Local `make demo` stays the daily engineering path.
 
@@ -36,7 +36,8 @@ Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Loca
 
 ```mermaid
 flowchart LR
-  Sim[Simulator] -->|events| API[API]
+  Sim[Simulator] -->|events| Ingest[Go ingest edge]
+  Ingest -->|POST /events| API[API]
   API --> DB[(Postgres)]
   API -->|job| Q[jobs]
   W[Worker] -->|claim| Q
