@@ -2,7 +2,7 @@
 
 How to run the desk locally. Why Compose plus a container: [ADR 0004](adr/0004-dev-environment.md).
 
-Reopen the folder in a container (Cursor: **Dev Containers: Reopen in Container**). Compose starts Postgres 16 and a workspace with Python 3.12 and Node 24. `gh` comes from the Dev Containers `github-cli` feature and uses host `GH_TOKEN`.
+Reopen the folder in a container (Cursor: **Dev Containers: Reopen in Container**). Compose starts Postgres 16 and a workspace with Python 3.12, Node 24, and Go 1.23 (Ingest edge). `gh` comes from the Dev Containers `github-cli` feature and uses host `GH_TOKEN`.
 
 `DATABASE_URL` is `postgresql://city:city@postgres:5432/city` (the desk). API pytest uses `city_test` on the same Postgres ([ADR 0008](adr/0008-api-tests-use-city-test.md)). Copy `.env.example` to `.env` at the **repo root** when you add a model key (`LLM_API_KEY`, optional `LLM_BASE_URL` / `LLM_MODEL`). Optional `LOG_LEVEL` (default `INFO`) for worker ops logs via structlog — not the product audit trail. API and worker Settings load that file (process env still overrides). The **worker** fills opinions from the key; the API does not. The desk must still run with no key (empty opinions, approve/reject still work).
 
@@ -27,15 +27,17 @@ make migrate
 | Migrate | `make migrate` |
 | API (reload) | `make api` |
 | Console | `make web` |
-| Simulator (canned tape once) | `make sim` |
+| Simulator (canned tape once, via Go edge) | `make sim` (needs ingest up) |
+| Go Ingest edge (`:8080` → API `:8000`) | `make ingest` |
 | Worker (opinions) | `make worker` |
 | Whole desk + live stream | `make demo` |
 | Stop `make demo` processes | `make stop` |
-| API tests | `make test-api` |
+| API tests | `make test-api` (hits API `:8000` directly) |
+| Ingest edge tests | `make test-ingest` |
 | Regen console API client | `make openapi` |
 | Engineering health snapshot | `make health-report` |
 
-Open the console at the forwarded port **5173**. Daily: `make api`, `make web`, and `make worker` in three terminals, then `python apps/sim/run.py --live` for a shift (or `make sim` for the canned tape once). Or one terminal: **`make demo`** (migrate → start the three → wait → live sim). `make stop` kills api, web, worker, and the live sim. Do not also start the Compose `api`/`web`/`worker` services on the same ports. The worker can run with no `LLM_API_KEY` (empty opinions, approve/reject still work).
+Open the console at the forwarded port **5173**. Daily: `make api`, `make web`, `make worker`, and `make ingest` in terminals, then `make sim` / `python apps/sim/run.py --live` (default `CITY_API_URL=http://127.0.0.1:8080`). Or one terminal: **`make demo`** (migrate → api/web/worker/ingest → wait → live sim through Go). `make stop` kills api, web, worker, ingest, and the live sim. Do not also start the Compose `api`/`web`/`worker`/`ingest` services on the same ports. The worker can run with no `LLM_API_KEY` (empty opinions, approve/reject still work). External local ingest is the Go edge ([ADR 0009](adr/0009-go-ingest-edge.md)); a message broker and GCP ingest through Go are later cuts.
 
 `make health-report` writes a **snapshot** under `.local/health/` (gitignored). Spec: [`engineering-health.md`](engineering-health.md). Open `index.html` in a browser. Not live desk state, not an operator screen.
 
@@ -49,17 +51,17 @@ After first-time setup (venv + `pnpm install`), from the repo root inside `dev`:
 make demo
 ```
 
-That migrates, starts api / web / worker, waits for `/health`, then starts the live sim in the background. Console: http://localhost:5173. Unique incidents keep arriving until **`make stop`**, which kills the sim as well as the three services. `make sim` stays the one-shot mixed tape.
+That migrates, starts api / web / worker / ingest, waits for API and ingest `/health`, then starts the live sim against **`http://127.0.0.1:8080`**. Console: http://localhost:5173. Unique incidents keep arriving until **`make stop`**, which kills the sim and the four services. `make sim` stays the one-shot mixed tape (still via the Go edge URL).
 
 Compose profile (host, not together with `make api` / `make web` on the same ports):
 
 ```bash
-docker compose --profile demo up postgres api worker web
-make sim
+docker compose --profile demo up postgres api worker web ingest
+CITY_API_URL=http://127.0.0.1:8080 make sim
 ```
 
-`make sim` here is still the canned tape fixture, not the live loop. For a live shift use **`make demo`** (or `python apps/sim/run.py --live` against an already running API).
+`make sim` here is still the canned tape fixture, not the live loop. For a live shift use **`make demo`** (or `CITY_API_URL=http://127.0.0.1:8080 python apps/sim/run.py --live` with ingest already up).
 
 Open http://localhost:5173 → case card (two opinion slots + audit) → approve or reject → an operator row appears in audit on the card.
 
-`api` / `web` / `worker` reuse the same image as `dev` (no second Python toolchain). They are for the demo path only; daily work stays in `dev` + Makefile. The worker claims jobs from Postgres; ingest never waits on the model.
+`api` / `web` / `worker` reuse the same image as `dev` (no second Python toolchain). `ingest` builds from `apps/ingest/Dockerfile`. They are for the demo path only; daily work stays in `dev` + Makefile. Domain ingest never waits on the model; the Go edge only forwards.

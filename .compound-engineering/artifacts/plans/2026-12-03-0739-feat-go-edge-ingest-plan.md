@@ -238,7 +238,7 @@ Parent cut: [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15). Open
 |------|-------|--------|
 | U1 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | done |
 | U2 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | done |
-| U3 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | pending |
+| U3 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | done |
 
 ### U1. Authorize the Go ingest edge (ADR + pointers)
 
@@ -287,7 +287,7 @@ Parent cut: [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15). Open
 
 ### U3. Local demo/sim run path through ingest
 
-- **Status:** pending
+- **Status:** done
 - **Goal:** Documented local demo/sim uses Go as external ingest URL; stop cleans up; API still testable on 8000.
 - **Requirements:** R1, R2, R5, R6, R7. F1, F3. AE1, AE3. KTD3, KTD6.
 - **Dependencies:** U2

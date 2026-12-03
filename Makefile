@@ -3,8 +3,12 @@
 
 export DATABASE_URL ?= postgresql://city:city@postgres:5432/city
 export AUDIT_ACTOR ?= demo-operator
+# Local external ingest (Go edge). Sim/demo post here; API stays on :8000 for pytest.
+export CITY_API_URL ?= http://127.0.0.1:8080
+export API_UPSTREAM ?= http://127.0.0.1:8000
+export INGEST_LISTEN ?= 127.0.0.1:8080
 
-.PHONY: migrate api web sim worker demo stop test-api openapi health-report
+.PHONY: migrate api web sim worker ingest demo stop test-api test-ingest openapi health-report
 
 migrate:
 	cd apps/api && .venv/bin/alembic upgrade head
@@ -15,13 +19,17 @@ api:
 web:
 	cd apps/web && pnpm dev
 
+# Needs ingest listening on CITY_API_URL (make ingest or make demo).
 sim:
-	python apps/sim/run.py
+	CITY_API_URL=$(CITY_API_URL) python apps/sim/run.py
 
 worker:
 	cd apps/api && .venv/bin/python -m app.worker
 
-# One terminal: migrate, start api/web/worker, wait for /health, start live sim.
+ingest:
+	cd apps/ingest && PATH="/usr/local/go/bin:$$PATH" API_UPSTREAM=$(API_UPSTREAM) INGEST_LISTEN=$(INGEST_LISTEN) go run ./cmd/ingest
+
+# One terminal: migrate, api/web/worker/ingest, wait, live sim via Go edge.
 # Desk stays up until make stop. Logs: .local/demo/*.log
 demo:
 	bash scripts/run-demo.sh
@@ -31,6 +39,9 @@ stop:
 
 test-api:
 	cd apps/api && .venv/bin/pytest
+
+test-ingest:
+	cd apps/ingest && PATH="/usr/local/go/bin:$$PATH" go test ./...
 
 openapi:
 	cd apps/api && .venv/bin/python scripts/dump_openapi.py
