@@ -17,7 +17,7 @@ A picture of a large, high-load city / GovTech operations platform. **Not a spri
 | Layer | Typical pieces |
 |-------|----------------|
 | Edge | MQTT / IoT, cameras, drones, resident app, intersection edge (act locally, send a summary) |
-| Intake | API gateway, NATS or Kafka, schema registry, ingest per domain |
+| Intake | API gateway, NATS or Kafka, schema registry, ingest per domain — first thin slice in-repo: local Go `apps/ingest` pipe ([ADR 0009](../adr/0009-go-ingest-edge.md)), not the broker yet |
 | Work | Domain workers; a long-running process engine (e.g. Temporal) for a flight or a crew dispatch |
 | Data | Redis; PostGIS; time-series store; Postgres + audit; object store for video; vector store when playbooks and history are huge |
 | AI | Model gateway, inference queue, agent runtime, prompt registry, traces, vision on a separate GPU path |

@@ -236,13 +236,13 @@ Parent cut: [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15). Open
 
 | Unit | Issue | Status |
 |------|-------|--------|
-| U1 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | pending |
+| U1 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | done |
 | U2 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | pending |
 | U3 | [#15](https://github.com/cheslav-zhur/smart-city-os/issues/15) | pending |
 
 ### U1. Authorize the Go ingest edge (ADR + pointers)
 
-- **Status:** pending
+- **Status:** done
 - **Goal:** Repo rules allow this first Go ingest service; readers see broker/GCP as later.
 - **Requirements:** R7, R8. AE3. KTD5.
 - **Dependencies:** none

@@ -2,7 +2,7 @@
 
 What is in the repo today. **Why** a choice landed → [`adr/`](adr/README.md) (do not duplicate decisions here). How to run → [`dev.md`](dev.md).
 
-Layout: `apps/api` · `apps/web` · `apps/sim` · `apps/health` (engineering snapshot, not the desk).
+Layout: `apps/api` · `apps/web` · `apps/sim` · `apps/ingest` (local Go Ingest edge, [ADR 0009](adr/0009-go-ingest-edge.md)) · `apps/health` (engineering snapshot, not the desk).
 
 ## API / worker
 
@@ -16,7 +16,7 @@ Layout: `apps/api` · `apps/web` · `apps/sim` · `apps/health` (engineering sna
 | Job queue | Postgres job table (same DB); worker in `app.worker` |
 | Ops logs | structlog (not the product audit trail) |
 
-Ingest stays on the API path and does not wait on the model. The worker claims jobs and fills opinions asynchronously.
+Domain ingest (idempotency, kinds, occupancy) stays on the API and does not wait on the model. On the documented local path, external producers post to the Go Ingest edge, which forwards into that API ([ADR 0009](adr/0009-go-ingest-edge.md)). The worker claims jobs and fills opinions asynchronously.
 
 ## AI
 
@@ -63,6 +63,8 @@ Proposal ≠ execute. Model/tool calls land in audit as data.
 
 ## Explicitly not here
 
-Redis · Kafka · microservices · separate vector DB · SSO · PostGIS · drone fleet SDK · citizen app.
+Redis · Kafka · a microservices split of the desk · separate vector DB · SSO · PostGIS · drone fleet SDK · citizen app.
+
+The single local Go Ingest edge ([ADR 0009](adr/0009-go-ingest-edge.md)) is an Intake door, not that list. Broker and hosted ingest through Go are later named cuts.
 
 If something above changes as a decision, write or supersede an ADR — then refresh this page to match.
