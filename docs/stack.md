@@ -16,7 +16,7 @@ Layout: `apps/api` · `apps/web` · `apps/sim` · `apps/ingest` (local Go Ingest
 | Job queue | Postgres job table (same DB); worker in `app.worker` |
 | Ops logs | structlog (not the product audit trail) |
 
-Domain ingest (idempotency, kinds, occupancy) stays on the API and does not wait on the model. On the documented local path, external producers post to the Go Ingest edge, which forwards into that API ([ADR 0009](adr/0009-go-ingest-edge.md)). The worker claims jobs and fills opinions asynchronously.
+Domain ingest (idempotency, kinds, occupancy) stays on the API and does not wait on the model. On the documented local path, external producers post to the Go Ingest edge ([ADR 0009](adr/0009-go-ingest-edge.md)); the first bus cut places Redpanda between that edge and the API ([ADR 0010](adr/0010-redpanda-ingest-bus.md)). The worker claims jobs and fills opinions asynchronously.
 
 ## AI
 
@@ -65,6 +65,6 @@ Proposal ≠ execute. Model/tool calls land in audit as data.
 
 Redis · Kafka · a microservices split of the desk · separate vector DB · SSO · PostGIS · drone fleet SDK · citizen app.
 
-The single local Go Ingest edge ([ADR 0009](adr/0009-go-ingest-edge.md)) is an Intake door, not that list. Broker and hosted ingest through Go are later named cuts.
+The local Go Ingest edge ([ADR 0009](adr/0009-go-ingest-edge.md)) and Redpanda ingest bus ([ADR 0010](adr/0010-redpanda-ingest-bus.md)) are named Intake cuts, not that list. Schema registry, topic replay acceptance, Redis, fan-out consumers, and hosted GCP ingest through Go remain later named cuts.
 
 If something above changes as a decision, write or supersede an ADR — then refresh this page to match.

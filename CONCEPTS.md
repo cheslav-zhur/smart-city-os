@@ -45,13 +45,19 @@ Each sample may carry its own kind; that is event-row kind, not the Case [Trigge
 ### Ingest edge
 The external HTTP door for traffic facts before the duty API.
 
-Producers on the documented local path post here rather than treating the duty API as the public ingest URL. The edge forwards into existing ingest; it does not own idempotency, kind rules, or Occupancy. Not the console `token_proxy` path.
+Producers on the documented local path post here rather than treating the duty API as the public ingest URL. The edge does not own idempotency, kind rules, or Occupancy. Not the console `token_proxy` path. When the [Bus](#bus) cut is active on that path, the edge publishes into the Bus instead of being a direct-only hop to the API.
+
+### Bus
+The durable Intake message log between the [Ingest edge](#ingest-edge) and the duty API.
+
+Facts can land without sharing fate with the desk process. The first local cut uses Redpanda; a consumer delivers into existing ingest. Idempotency and Occupancy stay on the API. Not the Postgres `jobs` queue and not schema registry (later).
 
 ## Relationships
 
 - A Case has at most one Trigger kind. Occupancy writes it when the rule opens the row. The column is nullable; a legacy or test insert may be Open with no Trigger kind.
 - Occupancy: at most one Open Case per segment.
 - Open may become Approved, Rejected, or Outdated. Approved and Rejected are operator-only; Outdated is Occupancy.
+- Documented bus path: Simulator → Ingest edge → Bus → duty API (tests may still hit the API directly).
 
 ## Flagged ambiguities
 

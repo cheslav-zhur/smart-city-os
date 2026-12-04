@@ -266,7 +266,7 @@ Parent cut: [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18). Open
 
 | Unit | Issue | Status |
 |------|-------|--------|
-| U1 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
+| U1 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | done |
 | U2 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
 | U3 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
 | U4 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
@@ -274,7 +274,7 @@ Parent cut: [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18). Open
 
 ### U1. Authorize the Redpanda bus (ADR + pointers)
 
-- **Status:** pending
+- **Status:** done
 - **Goal:** Repo rules allow this first local Redpanda bus; readers see replay/registry/GCP as later.
 - **Requirements:** R9. KTD6.
 - **Dependencies:** none
