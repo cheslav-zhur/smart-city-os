@@ -54,7 +54,7 @@ Proposal ≠ execute. Model/tool calls land in audit as data.
 
 | Piece | Choice |
 |-------|--------|
-| Local | Dev Container + Docker Compose (`postgres`, `dev`; demo profile for `api`/`web`) |
+| Local | Dev Container + Docker Compose (`postgres`, `dev`, `redpanda` [ADR 0010]; demo profile for `api`/`web`/`ingest`) |
 | Hosted | GCP `city-os-509403`, Cloud Run `web`/`api`/`worker`/`sim` from `main` ([`deploy-gcp.md`](deploy-gcp.md)); Cloud SQL `city-os` |
 | Simulator | stdlib script (`make sim`) — not IoT |
 | API tests | pytest (+ httpx) against Postgres `city_test` ([ADR 0008](adr/0008-api-tests-use-city-test.md)); CI on `main` / PRs |

@@ -267,7 +267,7 @@ Parent cut: [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18). Open
 | Unit | Issue | Status |
 |------|-------|--------|
 | U1 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | done |
-| U2 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
+| U2 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | done |
 | U3 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
 | U4 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
 | U5 | [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18) | pending |
@@ -294,7 +294,7 @@ Parent cut: [#18](https://github.com/cheslav-zhur/smart-city-os/issues/18). Open
 
 ### U2. Redpanda on the local Compose/dev path
 
-- **Status:** pending
+- **Status:** done
 - **Goal:** Documented local path can run a Redpanda broker and the agreed topic exists for demo wiring.
 - **Requirements:** R1. KTD3, KTD7 (broker half).
 - **Dependencies:** U1; **CTO ok** before pulling Redpanda images.

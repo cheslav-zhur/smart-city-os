@@ -29,6 +29,7 @@ make migrate
 | Console | `make web` |
 | Simulator (canned tape once, via Go edge) | `make sim` (needs ingest up) |
 | Go Ingest edge (`:8080` → API `:8000`) | `make ingest` |
+| Redpanda bus (Kafka API on host `:19092`) | `make redpanda` |
 | Worker (opinions) | `make worker` |
 | Whole desk + live stream | `make demo` |
 | Stop `make demo` processes | `make stop` |
@@ -38,7 +39,7 @@ make migrate
 | Regen console API client | `make openapi` |
 | Engineering health snapshot | `make health-report` |
 
-Open the console at the forwarded port **5173**. Daily: `make api`, `make web`, `make worker`, and `make ingest` in terminals, then `make sim` / `python apps/sim/run.py --live` (default `CITY_API_URL=http://127.0.0.1:8080`). Or one terminal: **`make demo`** (migrate → api/web/worker/ingest → wait → live sim through Go). `make stop` kills api, web, worker, ingest, and the live sim. Do not also start the Compose `api`/`web`/`worker`/`ingest` services on the same ports. The worker can run with no `LLM_API_KEY` (empty opinions, approve/reject still work). External local ingest is the Go edge ([ADR 0009](adr/0009-go-ingest-edge.md)). The Redpanda bus between edge and API is authorized by [ADR 0010](adr/0010-redpanda-ingest-bus.md) (wiring lands in the ingest-bus cut). Schema registry, replay acceptance, and GCP ingest through Go remain later cuts.
+Open the console at the forwarded port **5173**. Daily: `make api`, `make web`, `make worker`, and `make ingest` in terminals, then `make sim` / `python apps/sim/run.py --live` (default `CITY_API_URL=http://127.0.0.1:8080`). Or one terminal: **`make demo`** (migrate → api/web/worker/ingest → wait → live sim through Go). `make stop` kills api, web, worker, ingest, and the live sim. Do not also start the Compose `api`/`web`/`worker`/`ingest` services on the same ports. The worker can run with no `LLM_API_KEY` (empty opinions, approve/reject still work). External local ingest is the Go edge ([ADR 0009](adr/0009-go-ingest-edge.md)). The Redpanda bus between edge and API is authorized by [ADR 0010](adr/0010-redpanda-ingest-bus.md). Bring the broker up with **`make redpanda`** (Compose service `redpanda`, host Kafka API `127.0.0.1:19092`, topic `city.traffic.events`). Env for later publish/consume units: `KAFKA_BROKERS` (default `127.0.0.1:19092`), `KAFKA_TOPIC` (default `city.traffic.events`). Demo/sim hard cutover through the bus is still later in the ingest-bus cut (U5). Schema registry, replay acceptance, and GCP ingest through Go remain later cuts.
 
 `make health-report` writes a **snapshot** under `.local/health/` (gitignored). Spec: [`engineering-health.md`](engineering-health.md). Open `index.html` in a browser. Not live desk state, not an operator screen.
 
