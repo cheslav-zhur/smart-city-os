@@ -12,6 +12,7 @@ export * from './eventIn';
 export * from './eventInKind';
 export * from './eventTapeItem';
 export * from './eventTapeItemKind';
+export * from './getEventsEventsGetParams';
 export * from './healthHealthGet200';
 export * from './hTTPValidationError';
 export * from './validationError';

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 from app.audit.service import ACTION_APPROVE, WHY_APPROVE
+from app.events.service import TAPE_DEFAULT_LIMIT, TAPE_MAX_LIMIT
 
 
 def _event(event_id: str, speed: float, seconds: int = 0) -> dict:
@@ -12,6 +13,20 @@ def _event(event_id: str, speed: float, seconds: int = 0) -> dict:
             datetime(2026, 9, 11, 5, 0, tzinfo=UTC) + timedelta(seconds=seconds)
         ).isoformat(),
     }
+
+
+def _seed_tape(client, count: int) -> list[str]:
+    """Post count unique samples; return event_ids newest-first (last posted first)."""
+    ids: list[str] = []
+    for index in range(count):
+        event_id = f"tape-{index:04d}"
+        response = client.post(
+            "/events", json=_event(event_id, float(index), seconds=index)
+        )
+        assert response.status_code == 201
+        ids.append(event_id)
+    ids.reverse()
+    return ids
 
 
 def test_empty_db_lists_are_empty(client) -> None:
@@ -105,3 +120,40 @@ def test_audit_get_after_approve_includes_operator_row(client) -> None:
 def test_audit_unknown_case_is_404(client) -> None:
     response = client.get("/cases/99999/audit")
     assert response.status_code == 404
+
+
+def test_events_tape_default_limit_caps_at_100(client) -> None:
+    newest_first = _seed_tape(client, TAPE_DEFAULT_LIMIT + 5)
+
+    response = client.get("/events")
+    assert response.status_code == 200
+    tape = response.json()
+    assert len(tape) == TAPE_DEFAULT_LIMIT
+    assert [row["event_id"] for row in tape] == newest_first[:TAPE_DEFAULT_LIMIT]
+
+
+def test_events_tape_limit_and_offset(client) -> None:
+    newest_first = _seed_tape(client, 20)
+
+    limited = client.get("/events", params={"limit": 16})
+    assert limited.status_code == 200
+    assert [row["event_id"] for row in limited.json()] == newest_first[:16]
+
+    page = client.get("/events", params={"limit": 5, "offset": 10})
+    assert page.status_code == 200
+    assert [row["event_id"] for row in page.json()] == newest_first[10:15]
+
+
+def test_events_tape_limit_above_max_is_422(client) -> None:
+    response = client.get("/events", params={"limit": TAPE_MAX_LIMIT + 1})
+    assert response.status_code == 422
+
+
+def test_events_tape_limit_zero_is_422(client) -> None:
+    response = client.get("/events", params={"limit": 0})
+    assert response.status_code == 422
+
+
+def test_events_tape_negative_offset_is_422(client) -> None:
+    response = client.get("/events", params={"offset": -1})
+    assert response.status_code == 422

@@ -11,18 +11,58 @@
           "events"
         ],
         "summary": "Get Events",
+        "description": "Segment-A speed tape for the console. Paginated; no total count.",
         "operationId": "get_events_events_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "description": "Max tape rows to return (newest first). Default 100, max 500.",
+              "default": 100,
+              "title": "Limit"
+            },
+            "description": "Max tape rows to return (newest first). Default 100, max 500."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip after newest-first ordering.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip after newest-first ordering."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/EventTapeItem"
                   },
-                  "type": "array",
                   "title": "Response Get Events Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -36,14 +76,14 @@
         "summary": "Post Event",
         "operationId": "post_event_events_post",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/EventIn"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {

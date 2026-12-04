@@ -56,7 +56,7 @@ function mockDesk(cases: CaseListItem[]) {
     if (url === '/api/cases') {
       return jsonResponse(cases)
     }
-    if (url === '/api/events') {
+    if (url.startsWith('/api/events')) {
       return jsonResponse([])
     }
     if (/\/api\/cases\/\d+\/audit$/.test(url)) {
@@ -108,6 +108,9 @@ test('first open row is auto-selected until the operator clicks another', async 
     expect(screen.getByText(/Case 1 · segment A/)).toBeInTheDocument()
   })
   expect(screen.getByRole('button', { name: 'Send drone' })).toBeEnabled()
+  expect(fetchMock.mock.calls.some(([input]) => String(input) === '/api/events?limit=16')).toBe(
+    true,
+  )
 })
 
 test('new open does not steal the card; outdated disables Send and Dismiss', async () => {
@@ -170,7 +173,7 @@ test('decide 409 invalidates cases so Send disables on outdated', async () => {
     if (url === '/api/cases') {
       return jsonResponse(cases)
     }
-    if (url === '/api/events') {
+    if (url.startsWith('/api/events')) {
       return jsonResponse([])
     }
     if (/\/api\/cases\/\d+\/audit$/.test(url)) {

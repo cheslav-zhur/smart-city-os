@@ -26,6 +26,7 @@ import type {
 import type {
   EventIn,
   EventTapeItem,
+  GetEventsEventsGetParams,
   HTTPValidationError
 } from '../models';
 
@@ -56,27 +57,42 @@ export type getEventsEventsGetResponse200 = {
   status: 200
 }
 
+export type getEventsEventsGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
 export type getEventsEventsGetResponseSuccess = (getEventsEventsGetResponse200) & {
   headers: Headers;
 };
-;
+export type getEventsEventsGetResponseError = (getEventsEventsGetResponse422) & {
+  headers: Headers;
+};
 
-export type getEventsEventsGetResponse = (getEventsEventsGetResponseSuccess)
+export type getEventsEventsGetResponse = (getEventsEventsGetResponseSuccess | getEventsEventsGetResponseError)
 
-export const getGetEventsEventsGetUrl = () => {
+export const getGetEventsEventsGetUrl = (params?: GetEventsEventsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/events`
+  return stringifiedParams.length > 0 ? `/api/events?${stringifiedParams}` : `/api/events`
 }
 
 /**
+ * Segment-A speed tape for the console. Paginated; no total count.
  * @summary Get Events
  */
-export const getEventsEventsGet = async ( options?: Parameters<typeof customFetch>[1]): Promise<getEventsEventsGetResponse> => {
+export const getEventsEventsGet = async (params?: GetEventsEventsGetParams, options?: Parameters<typeof customFetch>[1]): Promise<getEventsEventsGetResponse> => {
 
-  return customFetch<getEventsEventsGetResponse>(getGetEventsEventsGetUrl(),
+  return customFetch<getEventsEventsGetResponse>(getGetEventsEventsGetUrl(params),
   {
     ...options,
     method: 'GET'
@@ -89,23 +105,23 @@ export const getEventsEventsGet = async ( options?: Parameters<typeof customFetc
 
 
 
-export const getGetEventsEventsGetQueryKey = () => {
+export const getGetEventsEventsGetQueryKey = (params?: GetEventsEventsGetParams,) => {
     return [
-    `/api/events`
+    `/api/events`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetEventsEventsGetQueryOptions = <TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetEventsEventsGetQueryOptions = <TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = HTTPValidationError>(params?: GetEventsEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetEventsEventsGetQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetEventsEventsGetQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventsEventsGet>>> = ({ signal }) => getEventsEventsGet({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventsEventsGet>>> = ({ signal }) => getEventsEventsGet(params, { signal, ...requestOptions });
 
 
 
@@ -115,11 +131,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetEventsEventsGetQueryResult = NonNullable<Awaited<ReturnType<typeof getEventsEventsGet>>>
-export type GetEventsEventsGetQueryError = unknown
+export type GetEventsEventsGetQueryError = HTTPValidationError
 
 
-export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>> & Pick<
+export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = HTTPValidationError>(
+ params: undefined |  GetEventsEventsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getEventsEventsGet>>,
           TError,
@@ -128,8 +144,8 @@ export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEvent
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>> & Pick<
+export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = HTTPValidationError>(
+ params?: GetEventsEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getEventsEventsGet>>,
           TError,
@@ -138,20 +154,20 @@ export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEvent
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = HTTPValidationError>(
+ params?: GetEventsEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get Events
  */
 
-export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export function useGetEventsEventsGet<TData = Awaited<ReturnType<typeof getEventsEventsGet>>, TError = HTTPValidationError>(
+ params?: GetEventsEventsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsEventsGet>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetEventsEventsGetQueryOptions(options)
+  const queryOptions = getGetEventsEventsGetQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -44,12 +44,24 @@ def ingest_event(session: Session, payload: EventIn) -> tuple[Event, int | None,
     return event, case_id, False
 
 
-def list_segment_a_events(session: Session) -> list[Event]:
-    """Speed tape for segment A, newest recorded_at first (then id)."""
+# Console tape reads: default page size, hard cap (no COUNT/total).
+TAPE_DEFAULT_LIMIT = 100
+TAPE_MAX_LIMIT = 500
+
+
+def list_segment_a_events(
+    session: Session, *, limit: int = TAPE_DEFAULT_LIMIT, offset: int = 0
+) -> list[Event]:
+    """Speed tape for segment A, newest recorded_at first (then id).
+
+    Paginated with limit/offset. Callers must keep limit in 1..TAPE_MAX_LIMIT.
+    """
     return list(
         session.scalars(
             select(Event)
             .where(Event.segment == SEGMENT_A)
             .order_by(Event.recorded_at.desc(), Event.id.desc())
+            .offset(offset)
+            .limit(limit)
         ).all()
     )

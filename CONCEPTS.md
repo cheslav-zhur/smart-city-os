@@ -38,6 +38,8 @@ Outdated is not Rejected. Send/Dismiss are disabled. The desk must not render it
 ### Last speeds
 The recent speed tape for the segment on the case card.
 
+It is a short newest-first window from the store, not the full event history. Page size and caps live on `GET /events` in OpenAPI (`limit` / `offset`; no total count).
+
 Each sample may carry its own kind; that is event-row kind, not the Case [Trigger kind](#trigger-kind). The tape stays a speed table (event, segment, speed, recorded) — it does not gain a kind column from showing Trigger kind on the list and card.
 
 ### Ingest edge

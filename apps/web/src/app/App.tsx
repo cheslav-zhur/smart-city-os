@@ -23,7 +23,8 @@ import { ThemeToggle } from '../shared/theme'
 import { Panel } from '../shared/ui'
 
 const POLL_MS = 2000
-const LAST_SPEED_COUNT = 8
+/** Tape page size requested from GET /events (server default 100, max 500). */
+const TAPE_LIMIT = 16
 
 function mergeDecision(
   cases: CaseListItem[],
@@ -48,9 +49,12 @@ export default function App() {
   const casesQuery = useGetCasesCasesGet({
     query: { refetchInterval: POLL_MS },
   })
-  const eventsQuery = useGetEventsEventsGet({
-    query: { refetchInterval: POLL_MS },
-  })
+  const eventsQuery = useGetEventsEventsGet(
+    { limit: TAPE_LIMIT },
+    {
+      query: { refetchInterval: POLL_MS },
+    },
+  )
   const auditQuery = useGetCaseAuditCasesCaseIdAuditGet(selectedId ?? 0, {
     query: {
       enabled: selectedId != null,
@@ -59,7 +63,8 @@ export default function App() {
   })
 
   const cases = casesQuery.data?.data ?? []
-  const speeds = (eventsQuery.data?.data ?? []).slice(0, LAST_SPEED_COUNT)
+  const speeds =
+    eventsQuery.data?.status === 200 ? (eventsQuery.data.data ?? []) : []
   const auditResponse = auditQuery.data
   const audit =
     auditResponse?.status === 200 ? auditResponse.data : []
