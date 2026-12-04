@@ -36,6 +36,10 @@ Images: `asia-southeast1-docker.pkg.dev/city-os-509403/desk/{web,api,sim}:<sha>`
 
 Push to `main` → Cloud Build (`cloudbuild.yaml`) → build/push `web` + `api` + `sim` → migrate → deploy `api` → deploy `worker` + `sim` + `web` (web/sim get the api URL).
 
+### C4 Container — GCP deploy
+
+Boxes are Cloud Run services (and SQL / secrets). This is where each process lives in prod, not the case-state sequence. Local runtime loop: [repo README](../README.md#c4-container--local-runtime).
+
 ```mermaid
 flowchart TB
   browser[Browser]

@@ -32,7 +32,9 @@ Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Loca
 - Modular monolith (folders that could become services later)
 - Audit as data (operator decisions + model/tool calls), not stdout
 
-## Loop
+## C4 Container — local runtime
+
+Boxes are processes you run for the duty loop (`make demo`). Arrows are talk paths, not deploy topology. Hosted layout: [`docs/deploy-gcp.md`](docs/deploy-gcp.md).
 
 ```mermaid
 flowchart LR
