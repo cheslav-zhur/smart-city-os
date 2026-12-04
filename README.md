@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/cheslav-zhur/smart-city-os/actions/workflows/ci.yml/badge.svg)](https://github.com/cheslav-zhur/smart-city-os/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Go](https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
@@ -20,7 +21,7 @@ Traffic samples arrive on one segment (crash-drop, speeding, jam). A code rule m
 
 ## Demo
 
-Setup, then **`make demo`** (migrate → api + worker + web + Go ingest edge → live sim until **`make stop`**). Local external events go through `apps/ingest` ([ADR 0009](docs/adr/0009-go-ingest-edge.md)); broker and GCP ingest are later cuts. Details: [`docs/dev.md`](docs/dev.md).
+Setup, then **`make demo`** (migrate → api + worker + web + Go ingest edge → live sim until **`make stop`**). Local external events go through `apps/ingest` ([ADR 0009](docs/adr/0009-go-ingest-edge.md)); the Redpanda bus between edge and API is [ADR 0010](docs/adr/0010-redpanda-ingest-bus.md) (ingest-bus cut). Schema registry, replay acceptance, and GCP ingest remain later cuts. Details: [`docs/dev.md`](docs/dev.md).
 
 Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Local `make demo` stays the daily engineering path.
 
@@ -32,7 +33,9 @@ Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Loca
 - Modular monolith (folders that could become services later)
 - Audit as data (operator decisions + model/tool calls), not stdout
 
-## Loop
+## C4 Container — local runtime
+
+Boxes are processes you run for the duty loop (`make demo`). Arrows are talk paths, not deploy topology. Hosted layout: [`docs/deploy-gcp.md`](docs/deploy-gcp.md).
 
 ```mermaid
 flowchart LR
