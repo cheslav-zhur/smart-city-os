@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -20,11 +21,37 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = ROOT / ".local" / "demo"
 HOST = "127.0.0.1"
-PORT = int(os.environ.get("DEV_STATUS_PORT", "9876"))
+DEFAULT_PORT = 9876
 LOG_TAIL_LINES = 8
 LOG_TAIL_CHARS = 2000
 HTTP_TIMEOUT = 0.8
 TCP_TIMEOUT = 0.3
+
+
+def _resolve_port() -> int:
+    raw = os.environ.get("DEV_STATUS_PORT", str(DEFAULT_PORT))
+    try:
+        port = int(raw)
+    except ValueError:
+        print(
+            f"DEV_STATUS_PORT must be an integer (got {raw!r}); "
+            f"using default {DEFAULT_PORT}.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return DEFAULT_PORT
+    if not (1 <= port <= 65535):
+        print(
+            f"DEV_STATUS_PORT must be in 1..65535 (got {port}); "
+            f"using default {DEFAULT_PORT}.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return DEFAULT_PORT
+    return port
+
+
+PORT = _resolve_port()
 
 # name, pid stem (or None), http url (or None), tcp hosts for postgres-style probe
 SERVICES: list[dict[str, Any]] = [
@@ -275,7 +302,8 @@ def _pid_alive(pid: int | None) -> bool:
 def _http_ok(url: str) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=HTTP_TIMEOUT) as resp:
-            return 200 <= getattr(resp, "status", 200) < 500
+            # 2xx only; urlopen follows redirects, so a healthy probe ends in 2xx.
+            return 200 <= getattr(resp, "status", 200) < 300
     except (urllib.error.URLError, TimeoutError, OSError):
         return False
 
@@ -394,7 +422,17 @@ class StatusHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    server = ThreadingHTTPServer((HOST, PORT), StatusHandler)
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), StatusHandler)
+    except OSError as exc:
+        print(
+            f"Failed to bind http://{HOST}:{PORT}: {exc}\n"
+            "Is another status server already running? "
+            "Set DEV_STATUS_PORT to a free port and retry.",
+            file=sys.stderr,
+            flush=True,
+        )
+        raise SystemExit(1) from None
     print(f"Dev services status: http://{HOST}:{PORT}", flush=True)
     print("Ctrl+C to stop. Worker/sim only reflect make demo pids.", flush=True)
     try:
