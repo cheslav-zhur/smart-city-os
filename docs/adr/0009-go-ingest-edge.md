@@ -17,4 +17,4 @@ North-star Intake is a door in front of the duty desk, not the desk itself. The 
 
 ## Consequences
 
-ADR 0003 still owns the Python desk stack; this record extends the repo with one polyglot Intake process. `docs/stack.md` lists `apps/ingest`. Broker / Redis / many sims stay out until a later plan. Execution units live in the go-edge cut plan.
+ADR 0003 still owns the Python desk stack; this record extends the repo with one polyglot Intake process. `docs/stack.md` lists `apps/ingest`. The local message bus between this edge and the API is authorized separately by [ADR 0010](0010-redpanda-ingest-bus.md); Redis, many sims, and GCP hosted ingest remain later plans. Execution units for the edge lived in the go-edge cut plan.
