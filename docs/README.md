@@ -10,5 +10,6 @@
 | [v1 duty desk plan](../.compound-engineering/artifacts/plans/2026-09-16-001-feat-v1-duty-desk-cut-plan.md) | Active cut (V1-U1–V1-U7); status lives there |
 | [`dev.md`](dev.md) | How to run locally (container, venv, `make`, demo path) |
 | [`deploy-gcp.md`](deploy-gcp.md) | Hosted live shift on GCP — prod [console](https://web-llohwfu5ga-as.a.run.app) (`main` → `web`/`api`/`worker`/`sim`) |
+| [`deploy-preview.md`](deploy-preview.md) | Lightsail VM preview run path (`web` + `api` + live `sim`; worker off) |
 
-Chat is not the record. Lock a choice → ADR. Change the product shape → scope. List current tech → `stack.md`. Sequence the build → plan. How to run → `dev.md`. How the hosted desk is deployed → `deploy-gcp.md`. Local test snapshot → `engineering-health.md`.
+Chat is not the record. Lock a choice → ADR. Change the product shape → scope. List current tech → `stack.md`. Sequence the build → plan. How to run → `dev.md`. How the hosted desk is deployed → `deploy-gcp.md` (current GCP URL) and `deploy-preview.md` (AWS preview run path). Local test snapshot → `engineering-health.md`.

@@ -1,9 +1,9 @@
 """Post traffic samples to the API. Does not write to the database itself.
 
-Local: CITY_API_URL defaults to http://127.0.0.1:8000; no auth header.
-Hosted Cloud Run: set CITY_API_ID_TOKEN=1 so each POST carries a Google ID
-token (audience = CITY_API_URL) for private api. When PORT is set, serve
-/health for Cloud Run probes while --live runs.
+CITY_API_URL defaults to http://127.0.0.1:8000; no auth header.
+CITY_API_ID_TOKEN=1 still attaches a Google ID token when that hop is
+needed. Hosted preview images leave the flag unset. When PORT is set,
+serve /health while --live runs.
 """
 
 from __future__ import annotations
