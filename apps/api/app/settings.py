@@ -32,6 +32,11 @@ class Settings(BaseSettings):
         return url
 
 
+def alembic_config_url(url: str) -> str:
+    """Double '%' so Alembic ConfigParser does not treat it as interpolation."""
+    return url.replace("%", "%%")
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

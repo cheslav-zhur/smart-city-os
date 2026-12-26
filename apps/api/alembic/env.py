@@ -5,13 +5,15 @@ from sqlalchemy import engine_from_config, pool
 
 from app.db import Base
 from app.models import AuditEntry, Case, Event, Job  # noqa: F401
-from app.settings import get_settings
+from app.settings import alembic_config_url, get_settings
 
 config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", get_settings().sqlalchemy_url)
+config.set_main_option(
+    "sqlalchemy.url", alembic_config_url(get_settings().sqlalchemy_url)
+)
 target_metadata = Base.metadata
 
 
