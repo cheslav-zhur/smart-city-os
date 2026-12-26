@@ -1,6 +1,8 @@
 # Prod desk (Lightsail VM)
 
-AWS Lightsail VM plus Lightsail PostgreSQL 16 in `ap-south-1`. This is the prod desk being stood up as the public URL. While the GCP move is in progress, images are built from `feat/gcp-to-aws`. Local desk stays [`dev.md`](dev.md) (`make demo`). GCP hosting notes stay in [`deploy-gcp.md`](deploy-gcp.md) until cutover.
+**Prod console:** [http://13.232.16.43/](http://13.232.16.43/)
+
+AWS Lightsail VM plus Lightsail PostgreSQL 16 in `ap-south-1`. This is the public prod desk. While the GCP move is in progress, images are built from `feat/gcp-to-aws`. The VM has no static IP yet; the address can change if the instance is stopped. Local desk stays [`dev.md`](dev.md) (`make demo`). Former GCP hosting notes: [`archive/gcp/`](archive/gcp/README.md).
 
 Parent tracker: GitHub [#20](https://github.com/cheslav-zhur/smart-city-os/issues/20). This page is the prod run path: `web` + `api` + live `sim`. Worker stays off.
 

@@ -61,7 +61,7 @@ Out: Lightsail create/delete; Cloud SQL dump; worker on VM; Go ingest on VM; HTT
 
 ### gcp-to-aws-U3 — Point repo docs at the prod URL
 
-- **Status:** pending
+- **Status:** done
 - **Issue:** [#20](https://github.com/cheslav-zhur/smart-city-os/issues/20)
 - After the prod console is verified, README / `docs/stack.md` / `docs/README.md` point at AWS. GCP stays in archive. Root `cloudbuild.yaml` leaves only after the GCP trigger is disabled.
 
