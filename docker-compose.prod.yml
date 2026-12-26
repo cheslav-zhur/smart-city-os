@@ -1,25 +1,23 @@
-# Lightsail VM preview only. Local desk stays `docker-compose.yml` + `make demo`.
+# Lightsail VM prod desk. Local desk stays `docker-compose.yml` + `make demo`.
 # Postgres is the managed Lightsail database, not a container.
-# Usage: docs/deploy-preview.md
+# Images come from GHCR. Do not build on the VM.
+# Usage: docs/deploy-prod.md
 #
-#   docker compose -f docker-compose.preview.yml --env-file .env.preview up -d --build
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod pull
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 services:
   migrate:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
+    image: ghcr.io/cheslav-zhur/smart-city-os-api:${PROD_IMAGE_TAG:-prod}
     env_file:
-      - .env.preview
+      - .env.prod
     command: ["alembic", "upgrade", "head"]
     restart: "no"
 
   api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
+    image: ghcr.io/cheslav-zhur/smart-city-os-api:${PROD_IMAGE_TAG:-prod}
     env_file:
-      - .env.preview
+      - .env.prod
     environment:
       PORT: "8000"
     expose:
@@ -30,9 +28,7 @@ services:
     restart: unless-stopped
 
   web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
+    image: ghcr.io/cheslav-zhur/smart-city-os-web:${PROD_IMAGE_TAG:-prod}
     environment:
       PORT: "80"
       API_UPSTREAM: http://api:8000
@@ -43,9 +39,7 @@ services:
     restart: unless-stopped
 
   sim:
-    build:
-      context: .
-      dockerfile: apps/sim/Dockerfile
+    image: ghcr.io/cheslav-zhur/smart-city-os-sim:${PROD_IMAGE_TAG:-prod}
     environment:
       PORT: "8081"
       CITY_API_URL: http://api:8000

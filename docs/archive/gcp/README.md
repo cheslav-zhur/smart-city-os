@@ -1,6 +1,6 @@
 # GCP hosting archive
 
-Snapshot of the Cloud Run hosted desk, taken 2026-12-26 for the AWS preview cut ([#20](https://github.com/cheslav-zhur/smart-city-os/issues/20)).
+Snapshot of the Cloud Run hosted desk, taken 2026-12-26 for the AWS prod cut ([#20](https://github.com/cheslav-zhur/smart-city-os/issues/20)).
 
 GCP is still the live public URL until cutover. Do not treat this folder as the current deploy path. Live copies stay at [`docs/deploy-gcp.md`](../../deploy-gcp.md) and repo-root [`cloudbuild.yaml`](../../../cloudbuild.yaml).
 
@@ -30,4 +30,4 @@ Hosted images and the Google ID-token hop still live in the tree: `apps/api/Dock
 
 Do not put passwords, full `DATABASE_URL` values, or GitHub tokens in git or chat.
 
-AWS preview run path: [`docs/deploy-preview.md`](../../deploy-preview.md).
+AWS prod run path: [`docs/deploy-prod.md`](../../deploy-prod.md).

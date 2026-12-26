@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Hosted live sim. Local stays `python apps/sim/run.py --live` (`docs/dev.md`).
-# Same-VM preview: CITY_API_URL points at the local API. No Google ID token.
+# Same-VM prod desk: CITY_API_URL points at the local API. No Google ID token.
 
 FROM python:3.12-slim-bookworm
 WORKDIR /app

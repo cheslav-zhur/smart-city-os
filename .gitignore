@@ -1,4 +1,6 @@
 .env
+.env.prod
+.env.hosted
 .env.preview
 .venv
 __pycache__/

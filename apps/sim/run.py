@@ -2,7 +2,7 @@
 
 CITY_API_URL defaults to http://127.0.0.1:8000; no auth header.
 CITY_API_ID_TOKEN=1 still attaches a Google ID token when that hop is
-needed. Hosted preview images leave the flag unset. When PORT is set,
+needed. Prod images leave the flag unset. When PORT is set,
 serve /health while --live runs.
 """
 
