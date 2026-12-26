@@ -2,7 +2,7 @@
 
 Temporary public preview on one AWS Lightsail VM plus Lightsail PostgreSQL 16 in `ap-south-1`. Local desk stays [`dev.md`](dev.md) (`make demo`). GCP hosting notes stay in [`deploy-gcp.md`](deploy-gcp.md) until cutover.
 
-Parent tracker: GitHub [#20](https://github.com/cheslav-zhur/smart-city-os/issues/20). This page is the U2 run path: `web` + `api` + live `sim`. Worker stays off.
+Parent tracker: GitHub [#20](https://github.com/cheslav-zhur/smart-city-os/issues/20). This page is the preview run path: `web` + `api` + live `sim`. Worker stays off.
 
 Do not run current GCP Artifact Registry `:latest` images here. Those images still expect a Google ID token.
 
@@ -10,39 +10,39 @@ Do not run current GCP Artifact Registry `:latest` images here. Those images sti
 
 | Piece | Preview |
 |-------|---------|
-| `web` | Caddy serves the console; `/api` → `API_UPSTREAM` |
-| `api` | uvicorn on `127.0.0.1:8000` |
-| `sim` | `python run.py --live` → `CITY_API_URL=http://127.0.0.1:8000` |
+| `web` | Caddy serves the console; `/api` → `http://api:8000` |
+| `api` | uvicorn on Compose DNS name `api`, port 8000; not published |
+| `sim` | `python run.py --live` → `CITY_API_URL=http://api:8000` |
 | `worker` | not started |
 | Postgres | Lightsail managed PostgreSQL 16, public mode off |
 
 Browser stays same-origin. No Google ID token. `DATABASE_URL` is a normal Postgres URL. Do not put the password or URL in git or chat.
 
-Firewall today: VM ports 22 and 80. Set `web` `PORT=80`. HTTPS is later.
+Services talk on the Compose network by name. Do not use `127.0.0.1` between containers: that address is the container itself, not `api`.
 
-## Processes on the VM
+Firewall today: VM ports 22 and 80. Compose publishes only `web` on host port 80. HTTPS is later.
 
-Build images from this repo (not from Artifact Registry `:latest`). Exact install steps on the VM belong to the preview operator. The process contract:
+## Compose on the VM
+
+File: [`docker-compose.preview.yml`](../docker-compose.preview.yml). This is not the local `docker-compose.yml`.
+
+On the VM, from a checkout of this repo:
 
 ```bash
-# api — schema first
-export DATABASE_URL=postgresql://city:PASSWORD@DB_HOST:5432/city
-export PORT=8000
-alembic upgrade head
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# web
-export PORT=80
-export API_UPSTREAM=http://127.0.0.1:8000
-# Caddy from apps/web image, or the same Caddyfile
-
-# sim
-export CITY_API_URL=http://127.0.0.1:8000
-# leave CITY_API_ID_TOKEN unset
-python run.py --live
+cp .env.preview.example .env.preview
+# edit DATABASE_URL; do not paste it into chat or git
+docker compose -f docker-compose.preview.yml --env-file .env.preview up -d --build
 ```
 
-Bind `api` to loopback so only `web` and `sim` on the VM reach it. Open the console at `http://<vm-ip>/`.
+`migrate` runs `alembic upgrade head` once, then `api` starts. Open the console at `http://<vm-ip>/`.
+
+Build on a 2 GB VM is acceptable. Prefer building here over copying GCP Artifact Registry images.
+
+Stop the preview without deleting the database:
+
+```bash
+docker compose -f docker-compose.preview.yml --env-file .env.preview down
+```
 
 ## What this preview does not do
 
