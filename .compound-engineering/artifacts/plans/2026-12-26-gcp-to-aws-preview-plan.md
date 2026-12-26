@@ -45,7 +45,7 @@ Out: Lightsail create/delete; Cloud SQL dump; worker on VM; Go ingest on VM; HTT
 
 ### gcp-to-aws-U1 — Archive GCP hosting docs
 
-- **Status:** pending
+- **Status:** done
 - **Issue:** [#20](https://github.com/cheslav-zhur/smart-city-os/issues/20)
 - Copy `docs/deploy-gcp.md` and `cloudbuild.yaml` into `docs/archive/gcp/` with a short README. Do not remove live paths.
 
