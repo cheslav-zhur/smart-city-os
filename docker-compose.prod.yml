@@ -1,0 +1,50 @@
+# Lightsail VM prod desk. Local desk stays `docker-compose.yml` + `make demo`.
+# Postgres is the managed Lightsail database, not a container.
+# Images come from GHCR. Do not build on the VM.
+# Usage: docs/deploy-prod.md
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod pull
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+
+services:
+  migrate:
+    image: ghcr.io/cheslav-zhur/smart-city-os-api:${PROD_IMAGE_TAG:-prod}
+    env_file:
+      - .env.prod
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    image: ghcr.io/cheslav-zhur/smart-city-os-api:${PROD_IMAGE_TAG:-prod}
+    env_file:
+      - .env.prod
+    environment:
+      PORT: "8000"
+    expose:
+      - "8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/cheslav-zhur/smart-city-os-web:${PROD_IMAGE_TAG:-prod}
+    environment:
+      PORT: "80"
+      API_UPSTREAM: http://api:8000
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  sim:
+    image: ghcr.io/cheslav-zhur/smart-city-os-sim:${PROD_IMAGE_TAG:-prod}
+    environment:
+      PORT: "8081"
+      CITY_API_URL: http://api:8000
+    expose:
+      - "8081"
+    depends_on:
+      - api
+    restart: unless-stopped

@@ -9,6 +9,8 @@
 | [`plans/01-mvp.md`](plans/01-mvp.md) | MVP units (U1–U7) — done |
 | [v1 duty desk plan](../.compound-engineering/artifacts/plans/2026-09-16-001-feat-v1-duty-desk-cut-plan.md) | Active cut (V1-U1–V1-U7); status lives there |
 | [`dev.md`](dev.md) | How to run locally (container, venv, `make`, demo path) |
-| [`deploy-gcp.md`](deploy-gcp.md) | Hosted live shift on GCP — prod [console](https://web-llohwfu5ga-as.a.run.app) (`main` → `web`/`api`/`worker`/`sim`) |
+| [`deploy-prod.md`](deploy-prod.md) | Prod on Lightsail — [console](http://13.232.16.43/) (`web` + `api` + live `sim`; worker off) |
+| [`archive/gcp/`](archive/gcp/README.md) | Former GCP Cloud Run hosting docs and `cloudbuild.yaml` |
+| [`deploy-gcp.md`](deploy-gcp.md) | Retired GCP hosting notes; Cloud Build config lives in the archive |
 
-Chat is not the record. Lock a choice → ADR. Change the product shape → scope. List current tech → `stack.md`. Sequence the build → plan. How to run → `dev.md`. How the hosted desk is deployed → `deploy-gcp.md`. Local test snapshot → `engineering-health.md`.
+Chat is not the record. Lock a choice → ADR. Change the product shape → scope. List current tech → `stack.md`. Sequence the build → plan. How to run → `dev.md`. How the public desk is deployed → `deploy-prod.md` (AWS). Former GCP path → `archive/gcp/`. Local test snapshot → `engineering-health.md`.

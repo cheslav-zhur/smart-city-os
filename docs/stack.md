@@ -54,8 +54,8 @@ Proposal ≠ execute. Model/tool calls land in audit as data.
 
 | Piece | Choice |
 |-------|--------|
-| Local | Dev Container + Docker Compose (`postgres`, `dev`; demo profile for `api`/`web`) |
-| Hosted | GCP `city-os-509403`, Cloud Run `web`/`api`/`worker`/`sim` from `main` ([`deploy-gcp.md`](deploy-gcp.md)); Cloud SQL `city-os` |
+| Local | Dev Container + Docker Compose (`postgres`, `dev`; demo profile for `api`/`web`). Dev image includes AWS CLI; login stays in volume `city-os-aws-config`; Agent Toolkit Cursor files stay in volume `city-os-cursor-config` ([ADR 0010](adr/0010-aws-cli-in-devcontainer.md)) |
+| Hosted | AWS Lightsail VM `web` + `api` + live `sim`, worker off; Lightsail PostgreSQL 16 ([`deploy-prod.md`](deploy-prod.md)). Former GCP Cloud Run path is in [`archive/gcp/`](archive/gcp/README.md) |
 | Simulator | stdlib script (`make sim`) — not IoT |
 | API tests | pytest (+ httpx) against Postgres `city_test` ([ADR 0008](adr/0008-api-tests-use-city-test.md)); CI on `main` / PRs |
 | Console tests | vitest locally; not in CI until the console thickens |

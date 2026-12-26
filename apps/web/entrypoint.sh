@@ -1,7 +1,8 @@
 #!/bin/sh
-# Cloud Run: Caddy on $PORT; optional token proxy for private api.
+# Hosted console: Caddy on $PORT, /api → API_UPSTREAM. No identity proxy.
 set -e
-if [ -n "${API_UPSTREAM}" ]; then
-  python3 /usr/local/bin/token_proxy.py &
+if [ -z "${API_UPSTREAM}" ]; then
+  echo "API_UPSTREAM is required" >&2
+  exit 1
 fi
 exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

@@ -1,6 +1,8 @@
-# Hosted desk (GCP)
+# Former hosted desk (GCP)
 
-**Production console:** [https://web-llohwfu5ga-as.a.run.app](https://web-llohwfu5ga-as.a.run.app)
+This path is retired. The public console is [http://13.232.16.43/](http://13.232.16.43/) ([`deploy-prod.md`](deploy-prod.md)). Snapshot: [`archive/gcp/`](archive/gcp/README.md). The old Cloud Run URL below returned 404 on 2026-12-26. The GCP trigger is disabled; root `cloudbuild.yaml` is removed. The archive keeps a copy.
+
+**Former production console:** [https://web-llohwfu5ga-as.a.run.app](https://web-llohwfu5ga-as.a.run.app)
 
 How **web** + **api** + **worker** + **live sim** are deployed. Local desk stays [`dev.md`](dev.md) (`make demo`). No ADR for this path yet.
 

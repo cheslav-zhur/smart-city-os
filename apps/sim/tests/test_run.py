@@ -83,6 +83,24 @@ def test_tape_post_exits_on_http_error() -> None:
             )
 
 
+def test_post_event_omits_auth_when_token_env_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("CITY_API_ID_TOKEN", raising=False)
+    captured: list[object] = []
+
+    def fake_urlopen(request: object, *args: object, **kwargs: object) -> MagicMock:
+        captured.append(request)
+        return _ok_response({"event_id": "e1", "case_id": 1})
+
+    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+        from run import post_event
+
+        post_event("http://127.0.0.1:8000", {"event_id": "e1"})
+
+    assert captured[0].get_header("Authorization") is None  # type: ignore[attr-defined]
+
+
 def test_post_event_attaches_id_token_when_env_set(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

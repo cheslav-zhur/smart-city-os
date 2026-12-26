@@ -7,11 +7,11 @@
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![GCP](https://img.shields.io/badge/GCP-4285F4?style=flat-square&logo=googlecloud&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white)
 
 An operations desk for urban traffic: **ingest → case → proposal → human decision → audit**.
 
-**Live (GCP):** [https://web-llohwfu5ga-as.a.run.app](https://web-llohwfu5ga-as.a.run.app) — how it is hosted: [`docs/deploy-gcp.md`](docs/deploy-gcp.md).
+**Live:** [http://13.232.16.43/](http://13.232.16.43/) — how it is hosted: [`docs/deploy-prod.md`](docs/deploy-prod.md). The VM has no static IP yet; this address can change if the instance is stopped.
 
 A duty desk for traffic ops: the system proposes, the operator decides, every step is recorded.
 
@@ -23,7 +23,7 @@ Traffic samples arrive on one segment (crash-drop, speeding, jam). A code rule m
 
 Setup, then **`make demo`** (migrate → api + worker + web + Go ingest edge → live sim until **`make stop`**). Local external events go through `apps/ingest` ([ADR 0009](docs/adr/0009-go-ingest-edge.md)); broker and GCP ingest are later cuts. Details: [`docs/dev.md`](docs/dev.md).
 
-Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Local `make demo` stays the daily engineering path.
+Prod stack on the Lightsail VM: [`docs/deploy-prod.md`](docs/deploy-prod.md). Local `make demo` stays the daily engineering path.
 
 ## What this demonstrates
 
@@ -35,7 +35,7 @@ Hosted stack on push to `main`: [`docs/deploy-gcp.md`](docs/deploy-gcp.md). Loca
 
 ## C4 Container — local runtime
 
-Boxes are processes you run for the duty loop (`make demo`). Arrows are talk paths, not deploy topology. Hosted layout: [`docs/deploy-gcp.md`](docs/deploy-gcp.md).
+Boxes are processes you run for the duty loop (`make demo`). Arrows are talk paths, not deploy topology. Prod layout: [`docs/deploy-prod.md`](docs/deploy-prod.md).
 
 ```mermaid
 flowchart LR
@@ -81,4 +81,5 @@ If events/day blow up first: split ingest, move jobs off the Postgres table, kee
 - [docs/README.md](docs/README.md) — map of scope / ADR / plans
 - [docs/stack.md](docs/stack.md) — tech inventory
 - [docs/dev.md](docs/dev.md) — run locally
+- [docs/deploy-prod.md](docs/deploy-prod.md) — prod on the Lightsail VM
 - [docs/scope/](docs/scope/README.md) — what we are building

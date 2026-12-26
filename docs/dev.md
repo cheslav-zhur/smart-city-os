@@ -1,12 +1,36 @@
 # Development
 
-How to run the desk locally. Why Compose plus a container: [ADR 0004](adr/0004-dev-environment.md).
+How to run the desk locally. Why Compose plus a container: [ADR 0004](adr/0004-dev-environment.md). AWS CLI in that container: [ADR 0010](adr/0010-aws-cli-in-devcontainer.md).
 
-Reopen the folder in a container (Cursor: **Dev Containers: Reopen in Container**). Compose starts Postgres 16 and a workspace with Python 3.12, Node 24, and Go 1.23 (Ingest edge). `gh` comes from the Dev Containers `github-cli` feature and uses host `GH_TOKEN`.
+Reopen the folder in a container (Cursor: **Dev Containers: Reopen in Container**). After a Dockerfile change, rebuild and reopen. Compose starts Postgres 16 and a workspace with Python 3.12, Node 24, Go 1.23 (Ingest edge), pinned AWS CLI v2, and `uv` / `uvx`. `gh` comes from the Dev Containers `github-cli` feature and uses host `GH_TOKEN`.
 
 `DATABASE_URL` is `postgresql://city:city@postgres:5432/city` (the desk). API pytest uses `city_test` on the same Postgres ([ADR 0008](adr/0008-api-tests-use-city-test.md)). Copy `.env.example` to `.env` at the **repo root** when you add a model key (`LLM_API_KEY`, optional `LLM_BASE_URL` / `LLM_MODEL`). Optional `LOG_LEVEL` (default `INFO`) for worker ops logs via structlog — not the product audit trail. API and worker Settings load that file (process env still overrides). The **worker** fills opinions from the key; the API does not. The desk must still run with no key (empty opinions, approve/reject still work).
 
-Web packages: **pnpm**. Named volumes keep pip / pnpm / uv caches across container rebuilds. Image layers cache apt, Node, and pnpm until the Dockerfile changes.
+Web packages: **pnpm**. Named volumes keep pip / pnpm / uv caches, the AWS login, and the container Cursor toolkit files across rebuilds. Image layers cache apt, Node, pnpm, AWS CLI, and uv until the Dockerfile changes.
+
+## AWS login (inside `dev`)
+
+The container may use **one** AWS project. Use the default CLI profile in this container volume. The project Region is the selected Region of that project (AWS Settings). The Mac host does not need `aws`. Do not mount the host `~/.aws`. Do not paste login codes or tokens into chat.
+
+The session lives in the named volume `city-os-aws-config` at `/home/vscode/.aws`. Rebuilds keep it. Demo Compose services do not mount that volume.
+
+```bash
+aws login --remote
+aws sts get-caller-identity
+aws configure get region
+```
+
+`--remote` prints a URL. Open it on the Mac, finish sign-in, paste the authorization code back into the **container terminal**. If the CLI asks for a Region, use the project's selected Region. The session lasts up to 12 hours. After it expires, run `aws login --remote` again.
+
+Agent Toolkit (skills + AWS MCP), after login:
+
+```bash
+aws configure agent-toolkit --yes --region us-east-1
+```
+
+`us-east-1` is the toolkit service Region. Toolkit files (`mcp.json`, `skills/`, `hooks.json`) live in the named volume `city-os-cursor-config` at `/home/vscode/.cursor`. Rebuilds keep them. Do not mount the Mac `~/.cursor`. After the first toolkit install, reload the container window so Cursor picks up `aws-mcp`. A later toolkit or CLI upgrade can still need the configure command again.
+
+Start with read-only commands (`aws sts get-caller-identity`, then resource lists in the project Region). Create, stop, or delete resources only after the owner confirms that specific list.
 
 ## First-time setup (inside `dev`)
 

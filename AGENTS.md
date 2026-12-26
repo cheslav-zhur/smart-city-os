@@ -28,6 +28,7 @@ Not a chat product. Not a toy map city.
 - A code rule must still open a case with no LLM key.
 - Do not add Kafka, extra domains, a command-center map, or microservices unless the current horizon doc says so.
 - Committed docs describe the **system**, not job-search or interview framing.
+- AWS in this repo is **one** project. Use the CLI only inside the city-os Dev Container, default profile, project selected Region ([ADR 0010](docs/adr/0010-aws-cli-in-devcontainer.md)). Start read-only. Do not create, stop, or delete cloud resources until the owner confirms that specific list. Do not create IAM access keys, mount the host `~/.aws`, or print tokens.
 
 ## Decisions
 

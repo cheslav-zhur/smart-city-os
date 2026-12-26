@@ -24,6 +24,8 @@ services:
       - pip_cache:/cache/pip
       - pnpm_cache:/cache/pnpm
       - uv_cache:/cache/uv
+      - city-os-aws-config:/home/vscode/.aws
+      - city-os-cursor-config:/home/vscode/.cursor
     working_dir: /workspace
     command: sleep infinity
     depends_on:
@@ -34,6 +36,7 @@ services:
       PIP_CACHE_DIR: /cache/pip
       npm_config_store_dir: /cache/pnpm
       UV_CACHE_DIR: /cache/uv
+      AWS_PAGER: ""
 
   # Demo path only (`docker compose --profile demo up postgres api worker web ingest`).
   # Daily work stays in `dev` via Makefile — do not run both listeners on 8000/5173/8080.
@@ -122,3 +125,5 @@ volumes:
   pip_cache:
   pnpm_cache:
   uv_cache:
+  city-os-aws-config:
+  city-os-cursor-config:

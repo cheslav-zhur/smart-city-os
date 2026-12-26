@@ -12,11 +12,13 @@
   },
   "remoteEnv": {
     "DATABASE_URL": "postgresql://city:city@postgres:5432/city",
-    "GH_TOKEN": "${localEnv:GH_TOKEN}"
+    "GH_TOKEN": "${localEnv:GH_TOKEN}",
+    "AWS_PAGER": ""
   },
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.aws /home/vscode/.cursor",
   "customizations": {
     "vscode": {
       "settings": {
